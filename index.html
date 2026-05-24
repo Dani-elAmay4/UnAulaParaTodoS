@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Un Aula para Todos - Cuentos Digitales</title>
+    <style>
+        :root {
+            --primary: #4A90E2;
+            --secondary: #5C6BC0;
+            --accent: #FF7043;
+            --success: #66BB6A;
+            --background: #F4F6F9;
+            --card-bg: #FFFFFF;
+            --text: #333333;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .story-container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 800px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 500px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .screen {
+            display: none;
+            padding: 40px;
+            flex-grow: 1;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            color: var(--secondary);
+            margin-bottom: 20px;
+            font-size: 2rem;
+        }
+
+        p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            max-width: 600px;
+        }
+
+        blockquote {
+            font-style: italic;
+            background: #E8EAF6;
+            border-left: 5px solid var(--secondary);
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        /* Botones e Interacciones */
+        .btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 112, 67, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 112, 67, 0.6);
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            box-shadow: 0 4px 15px rgba(102, 187, 106, 0.4);
+        }
+
+        .btn-success:hover {
+            box-shadow: 0 6px 20px rgba(102, 187, 106, 0.6);
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 40px;
+            background: #FAFAFA;
+            border-top: 1px solid #EEEEEE;
+        }
+
+        .nav-btn {
+            background: #E0E0E0;
+            color: #555;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: #D5D5D5;
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Elementos Interactivos Específicos */
+        .interactive-box {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .sign-btn {
+            background: white;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 12px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .sign-btn.clicked {
+            background: var(--primary);
+            color: white;
+        }
+
+        .avatar-game {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .character-card {
+            background: #F5F5F5;
+            padding: 15px;
+            border-radius: 12px;
+            width: 30%;
+            cursor: pointer;
+            border: 2px dashed #BDBDBD;
+        }
+
+        .character-card.correct {
+            border-color: var(--success);
+            background: #E8F5E9;
+        }
+
+        /* Animación de aplausos */
+        .clapping-hand {
+            position: absolute;
+            font-size: 2rem;
+            animation: floatUp 1.5s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-200px) scale(1.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="story-container">
+        <div class="header">📖 Un Aula para Todos</div>
+
+        <div class="screen active" id="screen-0">
+            <h2>¡Bienvenidos a la Escuela Arcoíris!</h2>
+            <p>Acompaña a tercer grado en una emocionante aventura digital donde descubrirás el verdadero poder de la empatía y la inclusión.</p>
+            <button class="btn" onclick="nextScreen()">Iniciar Cuento</button>
+        </div>
+
+        <div class="screen" id="screen-1">
+            <h2>El aula de Tercer Grado</h2>
+            <p>El aula de tercer grado siempre estaba llena de risas, preguntas y juegos. A Mateo le encantaba liderar proyectos, a Valentina le fascinaba dibujar y a Lucas le divertía contar chistes. Todos se llevaban muy bien.</p>
+            <div class="interactive-box">
+                <button class="sign-btn" onclick="alert('Mateo dice: ¡Vamos a armar un cohete espacial!')">🔭 Hablar con Mateo</button>
+                <button class="sign-btn" onclick="alert('Valentina dice: ¡Estoy pintando un mural de dinosaurios!')">🎨 Hablar con Valentina</button>
+                <button class="sign-btn" onclick="alert('Lucas dice: ¿Qué le dice una iguana a otra? ¡Somos iguanitas!')">😂 Escuchar a Lucas</button>
+            </div>
+        </div>
+
+        <div class="screen" id="screen-2">
+            <h2>Una nueva compañera</h2>
+            <p>Un lunes por la mañana, la maestra Clara entró acompañada de una niña de ojos curiosos. "Ella es Sofía y se une hoy a nuestra clase".</p>
+            <p>Sofía no dijo "hola" con la voz. En su lugar, levantó la mano, junto los dedos y tocó su barbilla sonriendo. ¡Sofía se comunicaba a través de <strong>Lengua de Señas</strong>!</p>
+            <div style="font-size: 4rem; animation: pulse 2s infinite;">👋🤫😊</div>
+        </div>
+
+        <div class="screen" id="screen-3">
+            <h2>El muro del silencio</h2>
+            <p>Al principio, el recreo fue un poco extraño. Mateo intentó hablarle de fútbol, pero ella no se giró. Lucas le contó un chiste, pero Sofía solo lo miró confundida.</p>
+            <blockquote>"Es que habla con las manos y no entiendo nada. Creo que no podremos jugar con ella", susurró Mateo deprimido.</blockquote>
+            <p>Sofía se sentó en una banca, observando el patio en silencio. Quería integrarse, pero no sabía cómo romper esa barrera.</p>
+        </div>
+
+        <div class="screen" id="screen-4">
+            <h2>Laboratorio de Señas</h2>
+            <p>La maestra Clara proyectó palabras mágicas en la pizarra: "Sofía no necesita que gritemos; necesita que aprendamos a mirarnos a los ojos. ¡Las manos también hablan!".</p>
+            <p><strong>Instrucción:</strong> Haz clic en las 3 palabras mágicas para aprenderlas con Sofía.</p>
+            <div class="interactive-box">
+                <button class="sign-btn" id="btn-h" onclick="learnSign('h')">👋 HOLA</button>
+                <button class="sign-btn" id="btn-p" onclick="learnSign('p')">🙏 POR FAVOR</button>
+                <button class="sign-btn" id="btn-g" onclick="learnSign('g')">❤️ GRACIAS</button>
+            </div>
+            <p id="game-status" style="margin-top:20px; color: var(--accent); font-weight: bold;"></p>
+        </div>
+
+        <div class="screen" id="screen-5">
+            <h2>Superpoderes en equipo</h2>
+            <p>Con el paso del tiempo, descubrieron que la diversidad los hacía más fuertes porque <strong>cada uno tenía habilidades únicas</strong>.</p>
+            <p><strong>Instrucción:</strong> Descubre la habilidad de cada uno haciendo clic en sus tarjetas:</p>
+            <div class="avatar-game">
+                <div class="character-card" id="card-sofia" onclick="unlockSkill('sofia')">
+                    <h3>🧩 Sofía</h3>
+                    <p id="skill-sofia" style="display:none; font-size:1rem; margin:10px 0 0 0;">¡Increíble memoria visual para resolver acertijos!</p>
+                </div>
+                <div class="character-card" id="card-vale" onclick="unlockSkill('vale')">
+                    <h3>🎨 Valentina</h3>
+                    <p id="skill-vale" style="display:none; font-size:1rem; margin:10px 0 0 0;">Creó un diccionario ilustrado de señas.</p>
+                </div>
+                <div class="character-card" id="card-mat" onclick="unlockSkill('mat')">
+                    <h3>🚩 Mateo</h3>
+                    <p id="skill-mat" style="display:none; font-size:1rem; margin:10px 0 0 0;">Usa banderas de colores para guiar los juegos.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="screen" id="screen-6">
+            <h2>La Gran Feria de Talentos</h2>
+            <p>Llegó el festival escolar. Tercer grado presentó una obra genial: Lucas narraba, Valentina manejaba títeres, Mateo controlaba las luces, y en el centro...</p>
+            <p style="font-size: 1.4rem; color: var(--secondary); font-weight: bold;">¡Sofía y todo el grupo interpretaron una hermosa canción usando Lengua de Señas!</p>
+            <button class="btn btn-success" onclick="alert('🎵 (Música emotiva) ¡Todo el grupo actúa coordinado en perfecta armonía! 🤟')">▶️ Ver Actuación</button>
+        </div>
+
+        <div class="screen" id="screen-7" onclick="spawnClap(event)">
+            <h2>El aplauso del corazón</h2>
+            <p>Al terminar, el auditorio quedó en silencio. De repente, la maestra Clara se levantó y empezó a agitar sus manos en el aire. ¡Rápidamente todos la imitaron!</p>
+            <p>¡Se convirtió en un hermoso <strong>aplauso visual</strong>! Sofía miró a sus amigos con ojos brillantes de felicidad.</p>
+            <p style="color: var(--accent); font-weight: bold;">✨ ¡Toca cualquier parte de la pantalla para sumarte al aplauso visual! ✨</p>
+        </div>
+
+        <div class="screen" id="screen-8">
+            <h2>¡Un aula para todos!</h2>
+            <p style="font-size: 1.5rem;">La unión, el respeto y la empatía permiten construir el mejor ambiente para aprender.</p>
+            <p>¿Y tú? ¿Cómo vas a incluir a alguien nuevo en tu equipo hoy?</p>
+            <button class="btn" onclick="restartStory()">🔄 Volver a empezar</button>
+        </div>
+
+        <div class="navigation" id="nav-bar" style="display: none;">
+            <button class="nav-btn" id="prev-btn" onclick="prevScreen()">Anterior</button>
+            <button class="nav-btn" id="next-btn" onclick="nextScreen()">Siguiente</button>
+        </div>
+    </div>
+
+    <script>
+        let currentScreen = 0;
+        const totalScreens = 8;
+        
+        // Control de los mini-juegos
+        let signsLearned = { h: false, p: false, g: false };
+        let skillsUnlocked = { sofia: false, vale: false, mat: false };
+
+        function updateNavigation() {
+            const navBar = document.getElementById('nav-bar');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+
+            // Ocultar barras en la portada y el final
+            if (currentScreen === 0 || currentScreen === totalScreens) {
+                navBar.style.display = 'none';
+            } else {
+                navBar.style.display = 'flex';
+            }
+
+            prevBtn.disabled = currentScreen === 1;
+            
+            // Bloquear avance si no se cumplen los hitos interactivos
+            if (currentScreen === 4 && (!signsLearned.h || !signsLearned.p || !signsLearned.g)) {
+                nextBtn.disabled = true;
+            } else if (currentScreen === 5 && (!skillsUnlocked.sofia || !skillsUnlocked.vale || !skillsUnlocked.mat)) {
+                nextBtn.disabled = true;
+            } else {
+                nextBtn.disabled = false;
+            }
+        }
+
+        function showScreen(index) {
+            document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+            document.getElementById(`screen-${index}`).classList.add('active');
+            currentScreen = index;
+            updateNavigation();
+        }
+
+        function nextScreen() {
+            if (currentScreen < totalScreens) showScreen(currentScreen + 1);
+        }
+
+        function prevScreen() {
+            if (currentScreen > 0) showScreen(currentScreen - 1);
+        }
+
+        function restartStory() {
+            signsLearned = { h: false, p: false, g: false };
+            skillsUnlocked = { sofia: false, vale: false, mat: false };
+            
+            // Resetear estilos visuales de interacción
+            document.querySelectorAll('.sign-btn').forEach(btn => btn.classList.remove('clicked'));
+            document.querySelectorAll('.character-card').forEach(card => card.classList.remove('correct'));
+            document.getElementById('skill-sofia').style.display = 'none';
+            document.getElementById('skill-vale').style.display = 'none';
+            document.getElementById('skill-mat').style.display = 'none';
+            document.getElementById('game-status').innerText = "";
+
+            showScreen(0);
+        }
+
+        // Interacción Pantalla 4
+        function learnSign(type) {
+            signsLearned[type] = true;
+            document.getElementById(`btn-${type}`).classList.add('clicked');
+            
+            if(signsLearned.h && signsLearned.p && signsLearned.g) {
+                document.getElementById('game-status').innerText = "¡Excelente! Has aprendido las señas básicas. Ya podemos avanzar.";
+                updateNavigation();
+            }
+        }
+
+        // Interacción Pantalla 5
+        function unlockSkill(char) {
+            skillsUnlocked[char] = true;
+            document.getElementById(`card-${char}`).classList.add('correct');
+            document.getElementById(`skill-${char}`).style.display = 'block';
+
+            if(skillsUnlocked.sofia && skillsUnlocked.vale && skillsUnlocked.mat) {
+                updateNavigation();
+            }
+        }
+
+        // Interacción Pantalla 7 (Efecto de aplauso interactivo)
+        function spawnClap(e) {
+            if(currentScreen !== 7) return;
+            const hand = document.createElement('div');
+            hand.classList.add('clapping-hand');
+            hand.innerText = '🤟';
+            hand.style.left = `${e.clientX - 20}px`;
+            hand.style.top = `${e.clientY - 20}px`;
+            document.body.appendChild(hand);
+
+            setTimeout(() => {
+                hand.remove();
+            }, 1500);
+        }
+    </script>
+</body>
+</html>
